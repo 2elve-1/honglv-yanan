@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>陕西红旅导游 · 延安革命圣地公益智慧导览</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+/* ============ 基础与主题 ============ */
+:root{
+  --paper:#F6F1E4;
+  --paper-2:#FFFCF4;
+  --ink:#241F1A;
+  --ink-2:#5B5246;
+  --ink-3:#8A8071;
+  --brown:#8A5A34;
+  --brown-2:#A8794F;
+  --red:#A6301F;
+  --red-2:#C0432E;
+  --line:#DCCFB6;
+  --line-2:#EDE3CE;
+  --gold:#C79A4B;
+  --radius:14px;
+  --nav-h:58px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(1200px 600px at 50% -10%, #F1E9D7 0%, #E6DDC8 55%, #DED3BB 100%);
+  display:flex;align-items:center;justify-content:center;
+  -webkit-font-smoothing:antialiased;
+}
+body.big{font-size:17px;}
+
+/* 手机外框 */
+.phone{
+  position:relative;
+  width:100%;max-width:430px;
+  height:100dvh;
+  background:var(--paper);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  box-shadow:0 30px 70px rgba(58,40,22,.30), 0 2px 0 rgba(255,255,255,.6) inset;
+}
+@media (min-width:860px){
+  .phone{height:min(920px, calc(100dvh - 56px));border-radius:26px;}
+}
+/* 纸纹 */
+.phone::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(140,110,70,.035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(140,110,70,.025) 0 1px, transparent 1px 4px);
+  opacity:.9;
+}
+main#view{
+  position:relative;z-index:1;
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:14px;
+  scroll-behavior:smooth;
+}
+
+/* ============ 顶部标题栏 ============ */
+.topbar{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;gap:10px;
+  height:52px;padding:0 14px;
+  background:rgba(246,241,228,.92);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line-2);
+}
+.topbar .back{
+  width:30px;height:30px;flex:0 0 30px;border-radius:50%;
+  display:grid;place-items:center;color:var(--ink);background:transparent;border:0;
+  font-size:18px;cursor:pointer;
+}
+.topbar h1{
+  font-family:"Noto Serif SC",Songti SC,SimSun,serif;
+  font-size:16px;font-weight:700;letter-spacing:.5px;margin:0;
+}
+.topbar .spacer{flex:1;}
+.topbar .chip{
+  font-size:11px;color:var(--red);border:1px solid rgba(166,48,31,.35);
+  padding:2px 7px;border-radius:99px;background:rgba(166,48,31,.05);
+}
+
+/* ============ 首页 ============ */
+.hero{position:relative;height:248px;overflow:hidden;}
+.hero img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.95) contrast(1.02);}
+.hero::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg, rgba(30,20,12,.42) 0%, rgba(30,20,12,.12) 38%, rgba(246,241,228,.98) 100%);
+}
+.hero .brand{
+  position:absolute;left:18px;right:18px;bottom:16px;z-index:2;color:#fff;
+}
+.hero .brand .kicker{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;letter-spacing:2px;color:#F6E8CE;margin-bottom:8px;
+}
+.hero .brand h2{
+  font-family:"Noto Serif SC",Songti SC,serif;
+  font-size:26px;line-height:1.28;font-weight:900;margin:0;
+  text-shadow:0 2px 14px rgba(0,0,0,.45);
+}
+.hero .brand p{
+  margin:8px 0 0;font-size:12px;color:rgba(255,255,255,.86);letter-spacing:.6px;
+}
+.seal{
+  position:absolute;right:16px;top:16px;z-index:3;
+  width:52px;height:52px;border-radius:8px;
+  background:var(--red);color:#FFF3E2;
+  display:grid;place-items:center;
+  font-family:"Noto Serif SC",SimSun,serif;font-size:15px;font-weight:700;line-height:1.05;
+  letter-spacing:1px;text-align:center;
+  box-shadow:0 6px 16px rgba(120,30,20,.35);
+  transform:rotate(-3deg);
+  border:1px solid rgba(255,255,255,.35);
+}
+
+.wrap{padding:0 16px;}
+.section{margin-top:22px;}
+.section-hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px;}
+.section-hd h3{
+  font-family:"Noto Serif SC",Songti SC,serif;
+  font-size:17px;font-weight:700;margin:0;letter-spacing:.5px;
+  position:relative;padding-left:12px;
+}
+.section-hd h3::before{
+  content:"";position:absolute;left:0;top:3px;bottom:3px;width:3px;
+  background:var(--red);border-radius:2px;
+}
+.section-hd .more{font-size:12px;color:var(--ink-3);background:none;border:0;padding:0;cursor:pointer;}
+
+/* 公告条 */
+.notice{
+  margin:14px 16px 0;padding:9px 12px;border-radius:10px;
+  display:flex;gap:8px;align-items:flex-start;
+  background:rgba(199,154,75,.10);
+  border:1px solid rgba(199,154,75,.28);
+  font-size:12px;color:#6B5324;line-height:1.6;
+}
+.notice b{font-weight:700;color:#8A5A11;}
+
+/* 快捷入口 */
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.quick button{
+  border:1px solid var(--line);background:var(--paper-2);
+  border-radius:12px;padding:12px 6px 10px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  color:var(--ink);font-size:12px;font-family:inherit;
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+.quick button:active{transform:scale(.97);}
+.quick svg{width:22px;height:22px;stroke:var(--brown);fill:none;stroke-width:1.6;}
+
+/* 点位卡片 */
+.cards{display:flex;flex-direction:column;gap:12px;}
+.card{
+  display:flex;gap:0;overflow:hidden;
+  background:var(--paper-2);border:1px solid var(--line);
+  border-radius:var(--radius);cursor:pointer;
+  transition:box-shadow .18s ease, transform .18s ease;
+}
+.card:active{transform:scale(.995);}
+.card .thumb{width:104px;height:96px;flex:0 0 104px;overflow:hidden;position:relative;}
+.card .thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.card .body{padding:10px 12px;flex:1;min-width:0;}
+.card .name{
+  font-family:"Noto Serif SC",Songti SC,serif;font-size:16px;font-weight:700;margin:0 0 3px;
+  display:flex;align-items:center;gap:6px;
+}
+.card .sub{font-size:11px;color:var(--ink-3);margin:0 0 7px;letter-spacing:.3px;}
+.card .desc{
+  font-size:12px;color:var(--ink-2);line-height:1.55;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.card .meta{display:flex;gap:10px;margin-top:8px;font-size:11px;color:var(--brown);}
+.tag{
+  font-size:10px;font-weight:500;padding:1px 6px;border-radius:4px;
+  background:rgba(166,48,31,.08);color:var(--red);border:1px solid rgba(166,48,31,.2);
+}
+.tag.gray{background:#F0EBE0;color:var(--ink-3);border-color:var(--line);}
+
+/* 路线卡 */
+.route-card{
+  background:var(--paper-2);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px;cursor:pointer;position:relative;overflow:hidden;
+}
+.route-card + .route-card{margin-top:11px;}
+.route-card .rc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.route-card h4{
+  font-family:"Noto Serif SC",Songti SC,serif;font-size:16px;margin:0 0 4px;font-weight:700;
+}
+.route-card .rc-sub{font-size:11px;color:var(--ink-3);}
+.route-card .rc-dots{display:flex;align-items:center;gap:4px;margin-top:12px;flex-wrap:wrap;}
+.route-card .rc-dots span{font-size:11px;color:var(--ink-2);}
+.route-card .rc-dots i{
+  width:5px;height:5px;border-radius:50%;background:var(--brown-2);flex:0 0 5px;opacity:.7;
+}
+.route-card .badge{
+  font-size:10px;padding:2px 8px;border-radius:99px;
+  border:1px solid rgba(166,48,31,.25);color:var(--red);background:rgba(166,48,31,.05);
+  white-space:nowrap;
+}
+
+/* ============ 底部导航 ============ */
+.tabbar{
+  position:relative;z-index:20;
+  height:var(--nav-h);
+  display:grid;grid-template-columns:repeat(6,1fr);
+  background:rgba(255,252,244,.96);
+  backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.tabbar button{
+  border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;color:var(--ink-3);font-size:10px;font-family:inherit;cursor:pointer;padding:0;
+}
+.tabbar svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.5;}
+.tabbar button.on{color:var(--red);}
+.tabbar button.on svg{stroke:var(--red);}
+
+/* ============ 地图 ============ */
+.map-wrap{padding:12px 16px 0;}
+.map-legend{display:flex;gap:14px;font-size:11px;color:var(--ink-3);margin-bottom:10px;}
+.map-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;}
+.map-legend .live{background:var(--red);}
+.map-legend .plan{background:#C9BFA8;}
+
+.region{
+  position:relative;padding:14px 14px 6px;border-radius:12px;
+  border:1px dashed var(--line);
+  background:linear-gradient(180deg, rgba(255,252,244,.9), rgba(250,245,233,.75));
+  margin-bottom:12px;
+}
+.region .rname{
+  position:absolute;top:-9px;left:12px;background:var(--paper);padding:0 8px;
+  font-family:"Noto Serif SC",serif;font-size:12px;font-weight:700;color:var(--brown);letter-spacing:1px;
+}
+.region .rsub{font-size:11px;color:var(--ink-3);margin:2px 0 10px;}
+.points{display:flex;flex-wrap:wrap;gap:8px;}
+.pt{
+  display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:99px;
+  border:1px solid var(--line);background:#FFFDF7;font-size:12px;cursor:pointer;color:var(--ink);
+  font-family:inherit;
+}
+.pt i{width:6px;height:6px;border-radius:50%;background:var(--red);flex:0 0 6px;}
+.pt.plan{color:var(--ink-3);border-style:dotted;background:#FAF6EC;}
+.pt.plan i{background:#C9BFA8;}
+.pt small{font-size:9px;color:var(--ink-3);}
+
+/* ============ 讲解列表 ============ */
+.audio-item{
+  display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;
+  background:var(--paper-2);border:1px solid var(--line);margin-bottom:10px;
+}
+.audio-item .play{
+  width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:0;cursor:pointer;
+  background:var(--red);color:#fff;display:grid;place-items:center;
+  box-shadow:0 4px 12px rgba(166,48,31,.28);
+}
+.audio-item .play.playing{background:var(--brown);}
+.audio-item .play svg{width:16px;height:16px;fill:#fff;stroke:none;}
+.audio-item .ai-body{flex:1;min-width:0;}
+.audio-item .ai-name{font-family:"Noto Serif SC",serif;font-size:15px;font-weight:700;}
+.audio-item .ai-sub{font-size:11px;color:var(--ink-3);margin-top:2px;}
+
+/* ============ 详情页 ============ */
+.detail-hero{position:relative;height:230px;}
+.detail-hero img{width:100%;height:100%;object-fit:cover;display:block;}
+.detail-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,14,8,.35),rgba(246,241,228,.98));}
+.detail-hero .dh-title{position:absolute;left:18px;bottom:14px;z-index:2;}
+.detail-hero h2{
+  font-family:"Noto Serif SC",serif;font-size:24px;margin:0;color:#fff;font-weight:900;
+  text-shadow:0 2px 12px rgba(0,0,0,.5);
+}
+.detail-hero .dh-sub{color:rgba(255,255,255,.9);font-size:12px;margin-top:6px;letter-spacing:.6px;}
+
+.prose{font-size:14px;line-height:1.85;color:var(--ink-2);}
+.prose p{margin:0 0 10px;}
+
+.kv{border-top:1px solid var(--line-2);}
+.kv .row{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line-2);}
+.kv .k{width:74px;flex:0 0 74px;font-size:12px;color:var(--ink-3);}
+.kv .v{flex:1;font-size:13px;line-height:1.65;color:var(--ink-2);}
+
+.seg{
+  border-left:2px solid var(--line);padding:2px 0 2px 14px;margin-bottom:14px;position:relative;
+}
+.seg::before{
+  content:"";position:absolute;left:-5px;top:8px;width:8px;height:8px;border-radius:50%;
+  background:var(--paper);border:2px solid var(--brown-2);
+}
+.seg.on::before{background:var(--red);border-color:var(--red);}
+.seg h5{margin:0 0 4px;font-size:13px;font-family:"Noto Serif SC",serif;color:var(--ink);}
+.seg p{margin:0;font-size:12.5px;line-height:1.8;color:var(--ink-2);}
+
+.btn-row{display:flex;gap:10px;margin-top:16px;}
+.btn{
+  flex:1;border:1px solid var(--line);background:var(--paper-2);border-radius:11px;
+  padding:11px;font-size:13px;font-family:inherit;color:var(--ink);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 6px 16px rgba(166,48,31,.22);}
+.btn.ghost{background:transparent;}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;}
+.btn.on{color:var(--red);border-color:rgba(166,48,31,.35);background:rgba(166,48,31,.05);}
+
+/* 播放条 */
+.player{
+  position:sticky;bottom:0;z-index:15;margin:16px -16px 0;padding:12px 16px;
+  background:rgba(255,252,244,.97);border-top:1px solid var(--line);
+  display:flex;align-items:center;gap:12px;backdrop-filter:blur(8px);
+}
+.player .pbtn{
+  width:38px;height:38px;flex:0 0 38px;border-radius:50%;border:0;background:var(--red);color:#fff;
+  display:grid;place-items:center;cursor:pointer;
+}
+.player .pbtn svg{width:15px;height:15px;fill:#fff;stroke:none;}
+.player .pinfo{flex:1;min-width:0;}
+.player .ptitle{font-size:12.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.player .pbar{height:3px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden;}
+.player .pbar i{display:block;height:100%;width:0;background:var(--red);transition:width .3s ease;}
+
+/* 我的 */
+.profile{
+  margin:16px;padding:18px;border-radius:16px;color:#fff;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#7C2A1B 0%, #A6301F 55%, #8A5A34 100%);
+}
+.profile::after{
+  content:"";position:absolute;right:-30px;bottom:-40px;width:130px;height:130px;border-radius:50%;
+  border:14px solid rgba(255,255,255,.08);
+}
+.profile .p-name{font-family:"Noto Serif SC",serif;font-size:18px;font-weight:700;}
+.profile .p-desc{font-size:11.5px;color:rgba(255,255,255,.82);margin-top:4px;}
+.profile .p-stats{display:flex;gap:22px;margin-top:16px;position:relative;z-index:2;}
+.profile .p-stats div{text-align:left;}
+.profile .p-stats b{font-family:"Noto Serif SC",serif;font-size:20px;display:block;line-height:1.1;}
+.profile .p-stats span{font-size:10.5px;color:rgba(255,255,255,.78);}
+
+.list-card{background:var(--paper-2);border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+.list-item{
+  display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line-2);
+  font-size:13px;color:var(--ink);background:none;border-left:0;border-right:0;border-top:0;
+  width:100%;text-align:left;font-family:inherit;cursor:pointer;
+}
+.list-item:last-child{border-bottom:0;}
+.list-item .li-ico{width:18px;height:18px;stroke:var(--brown);fill:none;stroke-width:1.6;flex:0 0 18px;}
+.list-item .li-body{flex:1;min-width:0;}
+.list-item .li-t{font-size:13px;}
+.list-item .li-s{font-size:11px;color:var(--ink-3);margin-top:2px;}
+.list-item .chev{color:var(--ink-3);font-size:14px;}
+
+.switch{
+  width:42px;height:24px;border-radius:99px;background:#DDD3BE;position:relative;flex:0 0 42px;
+  transition:background .2s;border:0;cursor:pointer;
+}
+.switch i{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s;}
+.switch.on{background:var(--red);}
+.switch.on i{left:20px;}
+
+textarea{
+  width:100%;min-height:88px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+  font-family:inherit;font-size:13px;color:var(--ink);background:var(--paper-2);resize:vertical;
+  line-height:1.7;
+}
+textarea:focus{outline:2px solid rgba(166,48,31,.18);border-color:rgba(166,48,31,.4);}
+
+.empty{
+  padding:26px 0;text-align:center;color:var(--ink-3);font-size:12.5px;line-height:1.9;
+}
+
+/* 弹层 */
+.mask{
+  position:absolute;inset:0;z-index:60;background:rgba(30,22,14,.42);
+  display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .22s ease;
+}
+.mask.show{opacity:1;pointer-events:auto;}
+.sheet{
+  width:100%;background:var(--paper);border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));
+  transform:translateY(14px);transition:transform .24s ease;
+  max-height:78%;overflow-y:auto;
+}
+.mask.show .sheet{transform:translateY(0);}
+.sheet h3{font-family:"Noto Serif SC",serif;font-size:17px;margin:0 0 4px;}
+.sheet .sh-sub{font-size:11.5px;color:var(--ink-3);margin-bottom:12px;}
+.sheet .close{
+  position:absolute;right:14px;top:14px;border:0;background:none;font-size:18px;color:var(--ink-3);cursor:pointer;
+}
+.qr{
+  width:132px;height:132px;margin:6px auto 14px;display:grid;grid-template-columns:repeat(9,1fr);
+  gap:3px;padding:10px;background:#fff;border:1px solid var(--line);border-radius:8px;
+}
+.qr b{background:#2A231B;border-radius:1px;}
+.qr b.off{background:transparent;}
+
+.toast{
+  position:absolute;left:50%;bottom:96px;transform:translate(-50%,10px);
+  background:rgba(36,31,26,.92);color:#fff;font-size:12.5px;padding:9px 16px;border-radius:99px;
+  opacity:0;pointer-events:none;transition:all .24s ease;z-index:80;max-width:80%;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+
+.footer-note{
+  margin:26px 16px 30px;padding-top:14px;border-top:1px solid var(--line-2);
+  font-size:11px;color:var(--ink-3);line-height:1.9;
+}
+</style>
+</head>
+<body>
+<div class="phone">
+  <main id="view"></main>
+  <nav class="tabbar" id="tabbar"></nav>
+  <div class="mask" id="mask"><div class="sheet" id="sheet"></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* =========================================================
+   数据层：点位、路线、服务信息
+   说明：讲解文案为原型样板，正式版由指导教师与合作场馆校订
+   ========================================================= */
+const IMG = {
+  hero: "assets/img/hero.jpg",
+  baota: "assets/img/baota.jpg",
+  jinianguan: "assets/img/jinianguan.jpg",
+  yangjialing: "assets/img/yangjialing.jpg",
+  zaoyuan: "assets/img/zaoyuan.jpg",
+  wangjiaping: "assets/img/wangjiaping.jpg"
+};
+
+const SITES = [
+  {
+    id: "baota",
+    name: "宝塔山",
+    sub: "延安城东南 · 延河之滨",
+    tag: "圣地标志",
+    img: IMG.baota,
+    brief: "塔建于唐代，现存为明代建筑，九层八角。1937年中共中央进驻延安后，宝塔山与延河一起成为革命圣地延安的象征。",
+    kv: {
+      "开放时间": "山体全天开放；登塔与展室 09:00—17:00（以景区公告为准）",
+      "参观提示": "登山台阶较多，建议穿防滑鞋；塔内空间狭窄，团队分批登塔",
+      "交通停车": "延安城区延河东路，公交 1、3 路可达；景区停车场车位紧张，团队大巴需提前报备",
+      "无障碍": "山门至半山有缓坡步道，塔院段为台阶，轮椅不便通行；可在山门索取语音讲解替代登塔",
+      "志愿服务": "山门广场设公益导览志愿服务点（试点）"
+    },
+    segs: [
+      { t: "一、延安的坐标", x: "延安城东南，延河之滨的这座小山，就是宝塔山。塔建于唐代，现存为明代建筑，九层八角，是延安最醒目的地理坐标。1937年1月，中共中央进驻延安，宝塔山从此与延河一起，成为革命圣地延安的象征。" },
+      { t: "二、为什么是宝塔", x: "抗战时期，许多青年从各地辗转奔赴延安。翻过山路，远远看见宝塔，就知道目的地到了。所以后来有“巍巍宝塔山，滚滚延河水”的说法——它既是实景，也是一代人的精神地标。" },
+      { t: "三、山上的旧迹", x: "山上还保存着摘星楼、烽火台和宋代以来的摩崖石刻。登塔俯瞰，可以看清延安城沿延河铺开的“Y”字形河谷，也能理解当年这座城市为何易守难攻。" }
+    ]
+  },
+  {
+    id: "jinianguan",
+    name: "延安革命纪念馆",
+    sub: "延河东岸 · 建国后最早建立的革命纪念馆之一",
+    img: IMG.jinianguan,
+    tag: "通史陈列",
+    brief: "1950年建馆，是新中国成立后最早建立的革命纪念馆之一。展陈以陕北革命根据地创建、中共中央在延安十三年、延安精神为主线。",
+    kv: {
+      "开放时间": "09:00—17:00，周一闭馆（法定节假日除外，以馆方公告为准）",
+      "参观提示": "需提前预约；团队可申请讲解，建议与宝塔山安排在同半天",
+      "交通停车": "延安市宝塔区延河东岸，公交多路可达；馆前广场有停车场",
+      "无障碍": "馆内设无障碍坡道与电梯，可借用轮椅；展厅通道较宽，适合轮椅与婴儿车",
+      "志愿服务": "序厅设公益咨询与导览服务台（试点）"
+    },
+    segs: [
+      { t: "一、一座馆与十三年", x: "延安革命纪念馆1950年建馆，是新中国成立后最早建立的革命纪念馆之一；现在的新馆在延河东岸，2009年落成开放。它讲的不只是一座城，而是中共中央在延安的十三年。" },
+      { t: "二、展线怎么走", x: "陈列以陕北革命根据地的创建、中共中央在延安十三年、延安精神为主线。建议先从序厅的群雕和年表看起，把时间轴立住，再按展厅顺序看事件与人物，最后到延安精神展区收束。" },
+      { t: "三、看什么最值", x: "重点看三样：一是长征到达陕北后的落脚点问题，二是抗战时期的边区建设，三是延安整风与大生产。带着“党为什么能在陕北站住脚”这个问题看，展线会清晰很多。" }
+    ]
+  },
+  {
+    id: "yangjialing",
+    name: "杨家岭革命旧址",
+    sub: "延安城西北约3公里 · 中央机关驻地",
+    img: IMG.yangjialing,
+    tag: "中共七大",
+    brief: "1938年11月至1947年3月，中共中央机关在此驻扎。中央大礼堂1945年召开中共七大，1942年延安文艺座谈会也在这里举行。",
+    kv: {
+      "开放时间": "08:00—18:00（旺季延后，以旧址公告为准）",
+      "参观提示": "中央大礼堂台阶前易聚集，团队参观建议分批进入；旧址内为土窑洞，注意不要触碰展陈",
+      "交通停车": "延安城西北，距市中心约3公里，公交可达；周边停车位有限",
+      "无障碍": "院落地势较平，主通道可通行轮椅；窑洞门口有门槛，需协助",
+      "志愿服务": "中央大礼堂前设公益讲解服务点（试点）"
+    },
+    segs: [
+      { t: "一、驻得最久的一处", x: "杨家岭在延安城西北约3公里。1938年11月到1947年3月，中共中央机关在这里驻扎，是延安时期中央驻地时间最长的一处。今天看到的院落、窑洞和礼堂，基本保持了当年的格局。" },
+      { t: "二、中央大礼堂与七大", x: "院子里最醒目的是中央大礼堂。1945年4月到6月，中国共产党第七次全国代表大会在这里召开，“毛泽东思想”被确立为党的指导思想。礼堂内的布置仍按当年会场复原，长条木椅、主席台和横幅都值得细看。" },
+      { t: "三、窑洞里的两场谈话", x: "1942年5月，延安文艺座谈会在杨家岭召开，讨论文艺为谁服务的问题。1946年8月，毛泽东在窑洞前同美国记者斯特朗谈话，提出“一切反动派都是纸老虎”。站在院子里，这两件事离得并不远。" }
+    ]
+  },
+  {
+    id: "zaoyuan",
+    name: "枣园革命旧址",
+    sub: "延安城西北约8公里 · 中共中央书记处",
+    img: IMG.zaoyuan,
+    tag: "为人民服务",
+    brief: "原名延园。1943年10月中共中央书记处由杨家岭迁此，至1947年3月撤离。毛泽东《为人民服务》讲话发表于此。",
+    kv: {
+      "开放时间": "08:00—18:00（以旧址公告为准）",
+      "参观提示": "旧居内为原状陈列，请勿入内触碰；园内古树较多，注意防火",
+      "交通停车": "延安城西北约8公里，可乘公交或团队包车前往；门前有小型停车场",
+      "无障碍": "园区主干道平整，可通行轮椅；窑洞院落入口有台阶",
+      "志愿服务": "园内设公益导览标识与志愿服务点（试点）"
+    },
+    segs: [
+      { t: "一、延园与书记处", x: "枣园在延安城西北约8公里，原名延园。1943年10月，中共中央书记处由杨家岭迁到这里，一直到1947年3月撤离。抗战后期到解放战争初期，党中央的许多重要决策都在这个院子里作出。" },
+      { t: "二、五孔窑洞与五个人", x: "院内一排石窑，毛泽东的旧居居中，两侧分别是朱德、周恩来等领导人的旧居。屋里的木桌、藤椅、油灯都是原样陈设，条件相当简朴——这正是“自力更生、艰苦奋斗”最直观的注脚。" },
+      { t: "三、《为人民服务》在这里", x: "1944年9月8日，毛泽东在枣园沟口的操场上参加张思德的追悼会，作了《为人民服务》的讲话。“为人民利益而死，就比泰山还重”，这句话就是在这个小操场上讲出来的。" }
+    ]
+  },
+  {
+    id: "wangjiaping",
+    name: "王家坪革命旧址",
+    sub: "延安城西北 · 中央军委与八路军总部",
+    img: IMG.wangjiaping,
+    tag: "军事中枢",
+    brief: "1937年1月至1947年3月，中央军委、八路军总部（后为中国人民解放军总部）驻此，是延安时期的军事指挥中枢。",
+    kv: {
+      "开放时间": "08:00—18:00（以旧址公告为准）",
+      "参观提示": "军委礼堂与桃林公园相邻，可一并参观；旧址紧邻延安革命纪念馆，适合串联",
+      "交通停车": "延安城西北，与延安革命纪念馆相距较近，可步行或短途乘车",
+      "无障碍": "院落平坦，主通道可通行轮椅；礼堂入口有台阶",
+      "志愿服务": "军委礼堂前设公益讲解服务点（试点）"
+    },
+    segs: [
+      { t: "一、指挥中枢", x: "1937年1月到1947年3月，中央军委和八路军总部就设在王家坪，后来这里也是中国人民解放军总部所在地。抗战八年的许多作战命令，是从这几排平房里发出去的。" },
+      { t: "二、军委礼堂", x: "院子里的军委礼堂是当年开会、演出和举行活动的地方。礼堂不大，木结构、青砖墙，站在里头能想见当年开会时的情形——前方打仗，后方就在这样的屋子里商量事情。" },
+      { t: "三、桃林与“劳动大学”", x: "礼堂旁边的桃林公园，是当年机关干部休息活动的地方。1946年毛岸英从苏联回国，毛泽东让他在附近的农村上“劳动大学”，先跟着农民学种地——这件事就发生在王家坪。" }
+    ]
+  }
+];
+
+const PLANNED = [
+  { region: "陕北", name: "吴起镇革命旧址", note: "1935年10月，中央红军长征到达吴起镇，长征胜利结束" },
+  { region: "陕北", name: "瓦窑堡革命旧址（子长）", note: "1935年12月，中共中央在此召开瓦窑堡会议" },
+  { region: "陕北", name: "绥德革命旧址", note: "抗战时期陕甘宁边区重要城镇，现存革命旧址与纪念场馆" },
+  { region: "陕北", name: "杨家沟革命旧址（米脂）", note: "1947年12月，中共中央十二月会议在此召开" },
+  { region: "关中", name: "照金革命旧址", note: "1933年，陕甘边照金革命根据地创建，薛家寨为后方基地" },
+  { region: "关中", name: "八路军西安办事处纪念馆", note: "七贤庄，抗战时期八路军驻陕办事处所在地" },
+  { region: "关中", name: "渭华起义旧址", note: "1928年5月，渭华起义在关中东部爆发" },
+  { region: "陕南", name: "川陕革命根据地纪念馆（汉中）", note: "1932—1935年，红四方面军创建川陕革命根据地" },
+  { region: "陕南", name: "红二十五军旧址（商洛·安康）", note: "1934—1935年，红二十五军途经陕南，创建鄂豫陕根据地" }
+];
+
+const ROUTES = [
+  {
+    id: "one",
+    name: "一日瞻仰路线",
+    badge: "经典",
+    sub: "约 6 小时 · 5 个点位中选 4 个",
+    desc: "适合第一次到延安的自助游客与家庭出行。上午看标志与通史，下午进院落，节奏不赶。",
+    stops: [
+      { time: "08:30", site: "baota", tip: "登塔俯瞰延安城，约 60 分钟" },
+      { time: "10:00", site: "jinianguan", tip: "按时间轴看通史陈列，约 120 分钟" },
+      { time: "13:30", site: "yangjialing", tip: "中央大礼堂与窑洞院落，约 90 分钟" },
+      { time: "15:30", site: "zaoyuan", tip: "五书记旧居与《为人民服务》讲话地，约 90 分钟" }
+    ]
+  },
+  {
+    id: "two",
+    name: "两日红色研学路线",
+    badge: "研学",
+    sub: "2 天 · 覆盖全部 5 个核心点位",
+    desc: "面向学校研学与单位党建活动，第一天立历史脉络，第二天进现场教学与研讨。",
+    stops: [
+      { time: "第一天 09:00", site: "baota", tip: "开班导入：为什么是延安" },
+      { time: "第一天 10:30", site: "jinianguan", tip: "现场教学一：中共中央在延安十三年" },
+      { time: "第一天 14:00", site: "yangjialing", tip: "现场教学二：中共七大与延安文艺座谈会" },
+      { time: "第二天 09:00", site: "zaoyuan", tip: "现场教学三：《为人民服务》与宗旨意识" },
+      { time: "第二天 10:30", site: "wangjiaping", tip: "现场教学四：军委礼堂与抗战军事指挥" },
+      { time: "第二天 14:00", site: null, tip: "分组研讨与学习成果分享（点位自选）" }
+    ]
+  },
+  {
+    id: "teen",
+    name: "青少年研学专线",
+    badge: "打卡",
+    sub: "半天至一天 · 配打卡任务单",
+    desc: "面向中学生研学团队，每个点位给一个可完成的小任务，走完即可生成学习记录。",
+    stops: [
+      { time: "第 1 站", site: "baota", tip: "任务：数一数宝塔有几层，说说它为什么是延安的象征" },
+      { time: "第 2 站", site: "jinianguan", tip: "任务：在年表上找到 1935、1945 两个年份，各写一句话" },
+      { time: "第 3 站", site: "yangjialing", tip: "任务：找到中央大礼堂，看看主席台上写了什么" },
+      { time: "第 4 站", site: "wangjiaping", tip: "任务：在军委礼堂前，说一条你记住的抗战史实" }
+    ]
+  }
+];
+
+/* =========================================================
+   本地状态
+   ========================================================= */
+const LS = {
+  fav: "yanan.fav.v1",
+  check: "yanan.checkin.v1",
+  fb: "yanan.feedback.v1",
+  set: "yanan.settings.v1"
+};
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+const state = {
+  fav: load(LS.fav, []),
+  check: load(LS.check, []),
+  fb: load(LS.fb, []),
+  set: load(LS.set, { big: false }),
+  player: { siteId: null, idx: 0, playing: false }
+};
+
+document.body.classList.toggle("big", !!state.set.big);
+
+const siteById = id => SITES.find(s => s.id === id);
+const fmtTime = ts => {
+  const d = new Date(ts);
+  const p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+};
+
+/* =========================================================
+   图标
+   ========================================================= */
+const ICON = {
+  home: '<svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4v-5H9v5H5a1 1 0 0 1-1-1z"/></svg>',
+  map: '<svg viewBox="0 0 24 24"><path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>',
+  route: '<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8 6h5a3 3 0 0 1 0 6H11a3 3 0 0 0 0 6h5"/></svg>',
+  audio: '<svg viewBox="0 0 24 24"><path d="M4 10v4h3l4 4V6L7 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>',
+  info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="8.2" r=".9" fill="currentColor" stroke="none"/></svg>',
+  user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><rect x="7" y="5" width="3.6" height="14" rx="1"/><rect x="13.4" y="5" width="3.6" height="14" rx="1"/></svg>',
+  star: '<svg viewBox="0 0 24 24"><path d="m12 4.5 2.3 4.9 5.2.7-3.8 3.7.9 5.3L12 16.6 7.4 19l.9-5.3L4.5 10l5.2-.7z"/></svg>',
+  checkIn: '<svg viewBox="0 0 24 24"><path d="m5 13 4.2 4.2L19 7.5"/></svg>',
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg>',
+  bus: '<svg viewBox="0 0 24 24"><rect x="4.5" y="5" width="15" height="12" rx="2.5"/><path d="M4.5 11h15"/><circle cx="8" cy="19" r="1.4"/><circle cx="16" cy="19" r="1.4"/></svg>',
+  access: '<svg viewBox="0 0 24 24"><circle cx="12" cy="5.2" r="1.8"/><path d="M6 9.5h12M12 9.5V15m0 0 3.2 4M12 15l-3.2 4"/></svg>',
+  hand: '<svg viewBox="0 0 24 24"><path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v3.5A6 6 0 0 1 11 19.5 6 6 0 0 1 5 14v-2a1.5 1.5 0 0 1 3 0"/></svg>',
+  qr: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/></svg>'
+};
+
+/* =========================================================
+   语音讲解（浏览器语音合成，原型演示用）
+   ========================================================= */
+const hasTTS = "speechSynthesis" in window;
+let utter = null;
+
+function stopSpeak() {
+  if (hasTTS) window.speechSynthesis.cancel();
+  state.player.playing = false;
+  utter = null;
+}
+
+function playFrom(siteId, idx) {
+  const site = siteById(siteId);
+  if (!site) return;
+  if (!hasTTS) { toast("当前浏览器不支持语音合成，可看文字讲解"); return; }
+  stopSpeak();
+  state.player.siteId = siteId;
+  state.player.idx = idx;
+  state.player.playing = true;
+  speakCurrent();
+  paintPlayer();
+}
+
+function speakCurrent() {
+  const site = siteById(state.player.siteId);
+  if (!site) return;
+  const seg = site.segs[state.player.idx];
+  if (!seg) { state.player.playing = false; paintPlayer(); return; }
+  utter = new SpeechSynthesisUtterance(seg.t.replace(/^[一二三四五六]、/, "") + "。" + seg.x);
+  utter.lang = "zh-CN";
+  utter.rate = 0.95;
+  utter.pitch = 1;
+  const voices = window.speechSynthesis.getVoices().filter(v => /zh|Chinese/i.test(v.lang));
+  if (voices.length) utter.voice = voices[0];
+  utter.onend = () => {
+    if (!state.player.playing) return;
+    if (state.player.idx < site.segs.length - 1) {
+      state.player.idx++;
+      speakCurrent();
+      paintPlayer();
+      syncSegHighlight();
+    } else {
+      state.player.playing = false;
+      paintPlayer();
+      syncSegHighlight();
+    }
+  };
+  utter.onerror = () => { state.player.playing = false; paintPlayer(); };
+  window.speechSynthesis.speak(utter);
+  syncSegHighlight();
+}
+
+function togglePlay(siteId, idx) {
+  if (state.player.siteId === siteId && state.player.idx === idx && state.player.playing) {
+    stopSpeak(); paintPlayer(); syncSegHighlight();
+  } else {
+    playFrom(siteId, idx);
+  }
+}
+
+function paintPlayer() {
+  const bar = document.querySelector(".player");
+  if (!bar) return;
+  const site = siteById(state.player.siteId);
+  const btn = bar.querySelector(".pbtn");
+  const title = bar.querySelector(".ptitle");
+  const prog = bar.querySelector(".pbar i");
+  if (!site) {
+    bar.style.display = "none";
+    return;
+  }
+  bar.style.display = "flex";
+  const seg = site.segs[state.player.idx];
+  title.textContent = (state.player.playing ? "正在播放 · " : "已暂停 · ") + site.name + " · " + (seg ? seg.t.replace(/^[一二三四五六]、/, "") : "");
+  btn.innerHTML = state.player.playing ? ICON.pause : ICON.play;
+  prog.style.width = ((state.player.idx + (state.player.playing ? 0.45 : 0)) / site.segs.length * 100) + "%";
+}
+
+function syncSegHighlight() {
+  document.querySelectorAll(".seg").forEach((el, i) => {
+    el.classList.toggle("on", state.player.siteId === el.dataset.site && i === state.player.idx);
+  });
+  document.querySelectorAll(".audio-item .play").forEach(el => {
+    const on = state.player.playing && el.dataset.site === state.player.siteId;
+    el.classList.toggle("playing", on);
+    el.innerHTML = on ? ICON.pause : ICON.play;
+  });
+}
+
+/* =========================================================
+   通用提示
+   ========================================================= */
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+function openSheet(html) {
+  const mask = document.getElementById("mask");
+  const sheet = document.getElementById("sheet");
+  sheet.innerHTML = '<button class="close" data-act="closeSheet">×</button>' + html;
+  mask.classList.add("show");
+}
+function closeSheet() {
+  document.getElementById("mask").classList.remove("show");
+}
+
+/* =========================================================
+   渲染：底部导航
+   ========================================================= */
+const TABS = [
+  { key: "home", label: "首页", icon: "home" },
+  { key: "map", label: "地图", icon: "map" },
+  { key: "routes", label: "路线", icon: "route" },
+  { key: "audio", label: "讲解", icon: "audio" },
+  { key: "service", label: "服务", icon: "info" },
+  { key: "mine", label: "我的", icon: "user" }
+];
+
+function renderTabbar(active) {
+  document.getElementById("tabbar").innerHTML = TABS.map(t =>
+    `<button class="${t.key === active ? "on" : ""}" data-nav="#/${t.key}">${ICON[t.icon]}<span>${t.label}</span></button>`
+  ).join("");
+}
+
+/* =========================================================
+   视图：首页
+   ========================================================= */
+function viewHome() {
+  const cards = SITES.map(s => `
+    <div class="card" data-nav="#/site/${s.id}">
+      <div class="thumb"><img src="${s.img}" alt="${s.name}"></div>
+      <div class="body">
+        <p class="name">${s.name}${s.tag ? `<span class="tag">${s.tag}</span>` : ""}</p>
+        <p class="sub">${s.sub}</p>
+        <div class="desc">${s.brief}</div>
+        <div class="meta"><span>${ICON.audio.replace('<svg', '<svg style="width:11px;height:11px;vertical-align:-2px;stroke:currentColor;fill:none"')} ${s.segs.length} 段讲解</span><span>免费</span></div>
+      </div>
+    </div>`).join("");
+
+  return `
+  <div class="hero">
+    <img src="${IMG.hero}" alt="延安宝塔山与延河">
+    <div class="seal">红旅<br>公益</div>
+    <div class="brand">
+      <div class="kicker">陕西 · 延安革命圣地</div>
+      <h2>陕西红旅导游<br>公益智慧导览</h2>
+      <p>听得懂 · 找得到 · 留得下</p>
+    </div>
+  </div>
+
+  <div class="notice">
+    <span>${ICON.info.replace('<svg', '<svg style="width:15px;height:15px;flex:0 0 15px;margin-top:2px;stroke:currentColor;fill:none"')}</span>
+    <div><b>公益开放</b>　基础讲解与公开路线免费使用，不设付费门槛；经费来自学校支持、公益基金与社会捐赠。</div>
+  </div>
+
+  <div class="wrap">
+    <div class="section">
+      <div class="quick">
+        <button data-act="qr">${ICON.qr}<span>扫码即听</span></button>
+        <button data-nav="#/routes">${ICON.route}<span>推荐路线</span></button>
+        <button data-nav="#/map">${ICON.map}<span>红色地图</span></button>
+        <button data-nav="#/service">${ICON.info}<span>景区服务</span></button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-hd">
+        <h3>首批核心点位</h3>
+        <button class="more" data-nav="#/map">全省地图 ›</button>
+      </div>
+      <div class="cards">${cards}</div>
+    </div>
+
+    <div class="section">
+      <div class="section-hd">
+        <h3>推荐路线</h3>
+        <button class="more" data-nav="#/routes">全部路线 ›</button>
+      </div>
+      ${ROUTES.slice(0, 2).map(r => `
+        <div class="route-card" data-nav="#/route/${r.id}">
+          <div class="rc-top">
+            <div><h4>${r.name}</h4><div class="rc-sub">${r.sub}</div></div>
+            <span class="badge">${r.badge}</span>
+          </div>
+          <div class="rc-dots">${r.stops.map((st, i) => (st.site ? `<span>${siteById(st.site).name}</span>` : `<span>研讨分享</span>`) + (i < r.stops.length - 1 ? "<i></i>" : "")).join("")}</div>
+        </div>`).join("")}
+    </div>
+
+    <div class="footer-note">
+      陕西红旅导游 v0.1 原型 · 陕西交通职业技术学院 铁道运输学院<br>
+      讲解内容为原型样板，史实表述待指导教师与合作场馆逐条校订
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   视图：红色地图
+   ========================================================= */
+function viewMap() {
+  const regions = [
+    { name: "陕北片区", sub: "延安为核心，向吴起、子长、绥德、米脂延伸", sites: SITES, extra: PLANNED.filter(p => p.region === "陕北") },
+    { name: "关中片区", sub: "照金、西安、渭南（讲解内容分批上线）", sites: [], extra: PLANNED.filter(p => p.region === "关中") },
+    { name: "陕南片区", sub: "汉中、安康、商洛（讲解内容分批上线）", sites: [], extra: PLANNED.filter(p => p.region === "陕南") }
+  ];
+  return `
+  <div class="topbar"><h1>红色地图</h1><span class="spacer"></span><span class="chip">示意地图</span></div>
+  <div class="map-wrap">
+    <div class="map-legend">
+      <span><i class="live"></i>已上线讲解</span>
+      <span><i class="plan"></i>规划中 · 仅标注与简介</span>
+    </div>
+    ${regions.map(r => `
+      <div class="region">
+        <span class="rname">${r.name}</span>
+        <div class="rsub">${r.sub}</div>
+        <div class="points">
+          ${r.sites.map(s => `<button class="pt" data-nav="#/site/${s.id}"><i></i>${s.name}</button>`).join("")}
+          ${r.extra.map(p => `<button class="pt plan" data-act="plan" data-name="${p.name}" data-note="${p.note}"><i></i>${p.name}<small>规划中</small></button>`).join("")}
+        </div>
+      </div>`).join("")}
+    <div class="footer-note" style="margin:6px 0 26px">
+      地图为原型示意，用于呈现全省红色点位的片区分布；正式版接入定位与电子地图。<br>
+      关中、陕南点位目前提供名称与一句话简介，讲解内容随资料采集分批上线。
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   视图：推荐路线
+   ========================================================= */
+function viewRoutes() {
+  return `
+  <div class="topbar"><h1>推荐路线</h1><span class="spacer"></span><span class="chip">3 条公益路线</span></div>
+  <div class="wrap" style="padding-top:14px">
+    ${ROUTES.map(r => `
+      <div class="route-card" data-nav="#/route/${r.id}">
+        <div class="rc-top">
+          <div><h4>${r.name}</h4><div class="rc-sub">${r.sub}</div></div>
+          <span class="badge">${r.badge}</span>
+        </div>
+        <div class="desc" style="font-size:12.5px;color:var(--ink-2);line-height:1.7;margin-top:8px">${r.desc}</div>
+        <div class="rc-dots">${r.stops.map((st, i) => `<span>${st.site ? siteById(st.site).name : "研讨分享"}</span>` + (i < r.stops.length - 1 ? "<i></i>" : "")).join("")}</div>
+      </div>`).join("")}
+    <div class="footer-note">
+      路线按瞻仰、研学、青少年实践三类场景设计；时间为建议值，团队可在预约时调整。<br>
+      公开路线免费使用，不设付费门槛。
+    </div>
+  </div>`;
+}
+
+function viewRoute(id) {
+  const r = ROUTES.find(x => x.id === id);
+  if (!r) return viewRoutes();
+  const stops = r.stops.map(st => {
+    const s = st.site ? siteById(st.site) : null;
+    return `
+    <div class="seg" style="margin-bottom:16px">
+      <h5>${st.time}　${s ? s.name : "分组研讨"}</h5>
+      <p>${st.tip}</p>
+      ${s ? `<div class="btn-row" style="margin-top:8px">
+        <button class="btn ghost" data-nav="#/site/${s.id}">看点位详情</button>
+        <button class="btn" data-act="playSite" data-site="${s.id}">${ICON.play}<span>听讲解</span></button>
+      </div>` : ""}
+    </div>`;
+  }).join("");
+
+  return `
+  <div class="topbar"><button class="back" data-nav="#/routes">‹</button><h1>${r.name}</h1><span class="spacer"></span><span class="chip">${r.badge}</span></div>
+  <div class="wrap" style="padding-top:16px">
+    <div class="prose"><p>${r.desc}</p></div>
+    <div style="margin:16px 0 10px;font-size:12px;color:var(--ink-3)">${r.sub}</div>
+    ${stops}
+    <div class="footer-note">路线为建议顺序，可按团队时间与场馆预约情况调整。</div>
+  </div>`;
+}
+
+/* =========================================================
+   视图：语音讲解
+   ========================================================= */
+function viewAudio() {
+  return `
+  <div class="topbar"><h1>语音讲解</h1><span class="spacer"></span><span class="chip">免费收听</span></div>
+  <div class="wrap" style="padding-top:14px">
+    <div class="notice" style="margin:0 0 14px">
+      <span>${ICON.audio.replace('<svg', '<svg style="width:15px;height:15px;flex:0 0 15px;margin-top:2px;stroke:currentColor;fill:none"')}</span>
+      <div>到达点位后可直接播放。原型阶段使用设备语音合成演示，正式版接入讲解员录制的音频。</div>
+    </div>
+    ${SITES.map(s => `
+      <div class="audio-item">
+        <button class="play" data-act="togglePlay" data-site="${s.id}" data-idx="0" data-seg="0">${ICON.play}</button>
+        <div class="ai-body">
+          <div class="ai-name">${s.name}</div>
+          <div class="ai-sub">${s.segs.length} 段 · 约 ${s.segs.length * 40} 秒 · ${s.sub.split("·")[0].trim()}</div>
+        </div>
+        <button class="btn ghost" style="flex:0 0 auto;padding:8px 12px" data-nav="#/site/${s.id}">详情</button>
+      </div>`).join("")}
+    <div class="footer-note">
+      讲解内容围绕革命历史脉络组织，一处一段，可分段收听；<br>
+      关中、陕南点位讲解随资料采集分批上线。
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   视图：景区服务
+   ========================================================= */
+function viewService() {
+  const SERVICE_ICON = { "开放时间": "clock", "参观提示": "info", "交通停车": "bus", "无障碍": "access", "志愿服务": "hand" };
+  const blocks = SITES.map(s => `
+    <div class="section">
+      <div class="section-hd">
+        <h3>${s.name}</h3>
+        <button class="more" data-nav="#/site/${s.id}">点位详情 ›</button>
+      </div>
+      <div class="kv">
+        ${Object.entries(s.kv).map(([k, v]) => `
+          <div class="row"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("")}
+      </div>
+    </div>`).join("");
+
+  return `
+  <div class="topbar"><h1>景区服务</h1><span class="spacer"></span><span class="chip">信息参考</span></div>
+  <div class="wrap">
+    <div class="notice" style="margin:14px 0 4px">
+      <span>${ICON.info.replace('<svg', '<svg style="width:15px;height:15px;flex:0 0 15px;margin-top:2px;stroke:currentColor;fill:none"')}</span>
+      <div>以下为原型整理的参观信息，时间与交通以景区、场馆当日公告为准；团队参观请提前电话预约。</div>
+    </div>
+    ${blocks}
+    <div class="footer-note">
+      公益志愿服务点正在与场馆对接，试点情况将在正式版中标注具体位置与值守时段。
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   视图：点位详情
+   ========================================================= */
+function viewSite(id) {
+  const s = siteById(id);
+  if (!s) return viewHome();
+  const faved = state.fav.includes(id);
+  const checkedToday = state.check.filter(c => c.site === id).length;
+
+  const segs = s.segs.map((seg, i) => `
+    <div class="seg" data-site="${id}">
+      <h5>${seg.t}</h5>
+      <p>${seg.x}</p>
+      <button class="btn ghost" style="margin-top:8px;padding:7px 12px;flex:0 0 auto;display:inline-flex" data-act="togglePlay" data-site="${id}" data-idx="${i}" data-seg="${i}">
+        ${ICON.play}<span>听这一段</span>
+      </button>
+    </div>`).join("");
+
+  return `
+  <div class="topbar">
+    <button class="back" data-nav="#/home">‹</button><h1>点位详情</h1><span class="spacer"></span>
+    <span class="chip">${s.tag || "核心点位"}</span>
+  </div>
+  <div class="detail-hero">
+    <img src="${s.img}" alt="${s.name}">
+    <div class="dh-title"><h2>${s.name}</h2><div class="dh-sub">${s.sub}</div></div>
+  </div>
+  <div class="wrap">
+    <div class="prose" style="margin-top:16px"><p>${s.brief}</p></div>
+
+    <div class="btn-row">
+      <button class="btn primary" data-act="playSite" data-site="${id}">${ICON.play}<span>播放全部讲解</span></button>
+      <button class="btn ${faved ? "on" : ""}" data-act="fav" data-site="${id}">${ICON.star}<span>${faved ? "已收藏" : "收藏"}</span></button>
+      <button class="btn" data-act="checkin" data-site="${id}">${ICON.checkIn}<span>打卡</span></button>
+    </div>
+    ${checkedToday ? `<div style="font-size:11.5px;color:var(--ink-3);margin-top:8px">已打卡 ${checkedToday} 次，记录已保存在「我的」</div>` : ""}
+
+    <div class="section">
+      <div class="section-hd"><h3>讲解文字稿</h3><span style="font-size:11px;color:var(--ink-3)">${s.segs.length} 段</span></div>
+      ${segs}
+    </div>
+
+    <div class="section">
+      <div class="section-hd"><h3>参观信息</h3></div>
+      <div class="kv">
+        ${Object.entries(s.kv).map(([k, v]) => `<div class="row"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("")}
+      </div>
+    </div>
+
+    <div class="footer-note">讲解为原型样板，正式上线前由指导教师与合作场馆校订史实表述。</div>
+    <div class="player" style="display:none">
+      <button class="pbtn">${ICON.play}</button>
+      <div class="pinfo"><div class="ptitle">—</div><div class="pbar"><i></i></div></div>
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   视图：我的
+   ========================================================= */
+function viewMine() {
+  const favSites = state.fav.map(siteById).filter(Boolean);
+  const recent = state.check.slice().sort((a, b) => b.ts - a.ts).slice(0, 6);
+
+  return `
+  <div class="topbar"><h1>我的</h1><span class="spacer"></span><span class="chip">本地记录</span></div>
+
+  <div class="profile">
+    <div class="p-name">公益导览用户</div>
+    <div class="p-desc">记录仅保存在本机，不上传服务器 · 无需注册</div>
+    <div class="p-stats">
+      <div><b>${state.check.length}</b><span>打卡次数</span></div>
+      <div><b>${favSites.length}</b><span>收藏点位</span></div>
+      <div><b>${state.check.length ? new Set(state.check.map(c => c.site)).size : 0}</b><span>走过点位</span></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="section" style="margin-top:4px">
+      <div class="section-hd"><h3>我的收藏</h3></div>
+      ${favSites.length ? `<div class="list-card">${favSites.map(s => `
+        <button class="list-item" data-nav="#/site/${s.id}">
+          <span class="li-ico">${ICON.star}</span>
+          <span class="li-body"><span class="li-t">${s.name}</span><span class="li-s">${s.sub}</span></span>
+          <span class="chev">›</span>
+        </button>`).join("")}</div>`
+      : `<div class="empty">还没有收藏的点位<br>在点位详情页点一下「收藏」即可保存</div>`}
+    </div>
+
+    <div class="section">
+      <div class="section-hd"><h3>学习记录</h3><span style="font-size:11px;color:var(--ink-3)">最近 6 条</span></div>
+      ${recent.length ? `<div class="list-card">${recent.map(c => {
+        const s = siteById(c.site);
+        return `<div class="list-item"><span class="li-ico">${ICON.checkIn}</span>
+          <span class="li-body"><span class="li-t">${s ? s.name : "点位"}</span><span class="li-s">${fmtTime(c.ts)} 打卡</span></span></div>`;
+      }).join("")}</div>` : `<div class="empty">还没有打卡记录<br>到达点位后点击「打卡」，即可留痕</div>`}
+    </div>
+
+    <div class="section">
+      <div class="section-hd"><h3>使用反馈</h3></div>
+      <textarea id="fbText" placeholder="讲解内容有没有听不懂、说得不准的地方？路线顺不顺？欢迎留一句话，我们会校订。"></textarea>
+      <div class="btn-row"><button class="btn primary" data-act="feedback">提交反馈</button></div>
+      <div style="font-size:11px;color:var(--ink-3);margin-top:8px">已提交 ${state.fb.length} 条，保存在本机</div>
+    </div>
+
+    <div class="section">
+      <div class="section-hd"><h3>设置</h3></div>
+      <div class="list-card">
+        <div class="list-item">
+          <span class="li-ico">${ICON.info}</span>
+          <span class="li-body"><span class="li-t">大字模式</span><span class="li-s">方便长辈与视力不便的游客</span></span>
+          <button class="switch ${state.set.big ? "on" : ""}" data-act="bigFont"><i></i></button>
+        </div>
+        <button class="list-item" data-act="clearAll">
+          <span class="li-ico">${ICON.checkIn}</span>
+          <span class="li-body"><span class="li-t">清除本机记录</span><span class="li-s">收藏、打卡与反馈将一并清空</span></span>
+          <span class="chev">›</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-hd"><h3>公益说明</h3></div>
+      <div class="card" style="display:block;padding:14px;cursor:default">
+        <div class="prose" style="font-size:12.5px">
+          <p>本项目为公益性质的红色文化导览服务：<b>基础讲解与公开路线不向用户收费</b>，不设付费门槛。</p>
+          <p>经费来源为学校创新创业支持、公益基金会资助、政府购买公共文化服务、社会捐赠与合作共建项目；年度结余不分配，全部转入下一年度公益使用，收支向合作单位与资助方公开。</p>
+          <p>如开展定制研学、团队讲解等延伸服务，仅按成本收取必要费用，用于内容维护、志愿者培训与服务保障。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-hd"><h3>关于</h3></div>
+      <div class="list-card">
+        <div class="list-item"><span class="li-ico">${ICON.info}</span>
+          <span class="li-body"><span class="li-t">陕西红旅导游 · v0.1 原型</span><span class="li-s">陕西交通职业技术学院 铁道运输学院</span></span></div>
+        <div class="list-item"><span class="li-ico">${ICON.user}</span>
+          <span class="li-body"><span class="li-t">团队</span><span class="li-s">罗思雨 · 邢紫涵 · 王梓萌　指导教师：周韵之 李肇欣</span></span></div>
+      </div>
+    </div>
+
+    <div class="footer-note">本应用为参赛演示原型，点位资料与讲解文案正在与场馆校订。</div>
+  </div>`;
+}
+
+/* =========================================================
+   路由
+   ========================================================= */
+function parseHash() {
+  const h = (location.hash || "#/home").replace(/^#\/?/, "");
+  const [p, arg] = h.split("/");
+  return { p: p || "home", arg };
+}
+
+function render() {
+  const { p, arg } = parseHash();
+  const view = document.getElementById("view");
+  let html = "";
+  let tab = "home";
+
+  if (p === "home") { html = viewHome(); tab = "home"; }
+  else if (p === "map") { html = viewMap(); tab = "map"; }
+  else if (p === "routes") { html = viewRoutes(); tab = "routes"; }
+  else if (p === "route") { html = viewRoute(arg); tab = "routes"; }
+  else if (p === "audio") { html = viewAudio(); tab = "audio"; }
+  else if (p === "service") { html = viewService(); tab = "service"; }
+  else if (p === "mine") { html = viewMine(); tab = "mine"; }
+  else if (p === "site") { html = viewSite(arg); tab = "home"; }
+  else { html = viewHome(); }
+
+  view.innerHTML = html;
+  view.scrollTop = 0;
+  renderTabbar(tab);
+  paintPlayer();
+  syncSegHighlight();
+}
+
+/* =========================================================
+   事件
+   ========================================================= */
+document.addEventListener("click", e => {
+  const nav = e.target.closest("[data-nav]");
+  if (nav) {
+    stopSpeak();
+    location.hash = nav.dataset.nav;
+    return;
+  }
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const act = el.dataset.act;
+
+  if (act === "closeSheet") { closeSheet(); return; }
+
+  if (act === "plan") {
+    openSheet(`<h3>${el.dataset.name}</h3><div class="sh-sub">规划中 · 讲解内容采集中</div>
+      <div class="prose"><p>${el.dataset.note}。</p>
+      <p>该点位已纳入服务规划，先在地图中标注并提供简介，讲解内容随资料采集与合作对接分批上线。</p></div>
+      <div class="btn-row"><button class="btn" data-act="closeSheet">知道了</button></div>`);
+    return;
+  }
+
+  if (act === "qr") {
+    const cells = Array.from({ length: 81 }, (_, i) => {
+      const on = (i * 7 + (i % 5) * 3) % 4 !== 0;
+      return `<b class="${on ? "" : "off"}"></b>`;
+    }).join("");
+    openSheet(`<h3>扫码即听</h3><div class="sh-sub">现场扫码点 · 示意</div>
+      <div class="qr">${cells}</div>
+      <div class="prose"><p>正式版本会在景区入口、旧址院门与展板张贴二维码，游客不用下载客户端，扫码即可进入对应点位的讲解页，边走边听。</p>
+      <p>二维码按点位编号生成，后台可随时替换内容，不必重印现场物料。</p></div>
+      <div class="btn-row"><button class="btn primary" data-act="closeSheet">知道了</button></div>`);
+    return;
+  }
+
+  if (act === "playSite") {
+    playFrom(el.dataset.site, 0);
+    if (parseHash().p !== "site") location.hash = "#/site/" + el.dataset.site;
+    toast("开始播放讲解");
+    return;
+  }
+
+  if (act === "togglePlay") {
+    togglePlay(el.dataset.site, Number(el.dataset.idx || 0));
+    paintPlayer();
+    return;
+  }
+
+  if (act === "fav") {
+    const id = el.dataset.site;
+    const i = state.fav.indexOf(id);
+    if (i >= 0) { state.fav.splice(i, 1); toast("已取消收藏"); }
+    else { state.fav.push(id); toast("已收藏，可在「我的」查看"); }
+    save(LS.fav, state.fav);
+    render();
+    return;
+  }
+
+  if (act === "checkin") {
+    const id = el.dataset.site;
+    state.check.push({ site: id, ts: Date.now() });
+    save(LS.check, state.check);
+    toast("打卡成功，已记入学习记录");
+    render();
+    return;
+  }
+
+  if (act === "feedback") {
+    const ta = document.getElementById("fbText");
+    const txt = (ta && ta.value || "").trim();
+    if (!txt) { toast("先写一句话再提交吧"); return; }
+    state.fb.push({ text: txt, ts: Date.now() });
+    save(LS.fb, state.fb);
+    ta.value = "";
+    toast("感谢反馈，我们会在下一版校订");
+    render();
+    return;
+  }
+
+  if (act === "bigFont") {
+    state.set.big = !state.set.big;
+    save(LS.set, state.set);
+    document.body.classList.toggle("big", state.set.big);
+    render();
+    return;
+  }
+
+  if (act === "clearAll") {
+    state.fav = []; state.check = []; state.fb = [];
+    save(LS.fav, []); save(LS.check, []); save(LS.fb, []);
+    toast("本机记录已清除");
+    render();
+    return;
+  }
+});
+
+/* 播放条按钮 */
+document.getElementById("view").addEventListener("click", e => {
+  const b = e.target.closest(".player .pbtn");
+  if (b) {
+    if (state.player.playing) { stopSpeak(); paintPlayer(); syncSegHighlight(); }
+    else if (state.player.siteId) { playFrom(state.player.siteId, state.player.idx); }
+  }
+});
+
+window.addEventListener("hashchange", render);
+window.addEventListener("beforeunload", stopSpeak);
+
+/* 首次进入 */
+if (!location.hash) location.hash = "#/home";
+render();
+</script>
+</body>
+</html>
