@@ -272,6 +272,26 @@ main#view{
 .audio-item .ai-name{font-family:"Noto Serif SC",serif;font-size:15px;font-weight:700;}
 .audio-item .ai-sub{font-size:11px;color:var(--ink-3);margin-top:2px;}
 
+/* 点位详情里的原生播放器（微信/QQ 内置浏览器也能直接播） */
+.audio-card{
+  background:var(--paper-2);border:1px solid var(--line);border-radius:12px;
+  padding:11px 12px 9px;margin:2px 0 12px;
+}
+.audio-card .ac-hd{font-family:"Noto Serif SC",serif;font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:8px;}
+.audio-card .ac-row{display:flex;align-items:center;gap:11px;}
+.audio-card .ac-btn{width:46px;height:46px;flex:0 0 46px;border:0;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 10px rgba(166,48,31,.28);}
+.audio-card .ac-btn:active{transform:scale(.95);}
+.audio-card .ac-btn svg{width:18px;height:18px;fill:#fff;stroke:none;}
+.audio-card .ac-meta{flex:1;min-width:0;}
+.audio-card .ac-name{font-size:11.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px;}
+.audio-card .ac-bar{height:5px;border-radius:3px;background:#E9DFCD;position:relative;cursor:pointer;}
+.audio-card .ac-bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:var(--red);transition:width .18s linear;}
+.audio-card .ac-tip{font-size:10.5px;color:var(--ink-3);margin-top:7px;}
+.audio-card .ac-alt{margin-top:7px;font-size:10.5px;color:var(--ink-3);}
+.audio-card .ac-alt summary{cursor:pointer;outline:none;}
+.audio-card .ac-alt audio{width:100%;height:40px;margin-top:7px;}
+.audio-card audio{width:100%;}
+
 /* ============ 详情页 ============ */
 .detail-hero{position:relative;height:230px;}
 .detail-hero img{width:100%;height:100%;object-fit:cover;display:block;}
@@ -657,17 +677,115 @@ let utter = null;
 let audioSrc = null;
 let playWatchdog = null;
 let useNative = false;
+let audioEl = null;
+let audioTicker = null;
 
-const audioEl = document.createElement("audio");
-audioEl.id = "narAudio";
-audioEl.preload = "auto";
-audioEl.setAttribute("playsinline", "");
-audioEl.setAttribute("webkit-playsinline", "");
-audioEl.setAttribute("x5-playsinline", "");
-audioEl.setAttribute("x5-video-player-type", "h5-page");
-audioEl.setAttribute("aria-hidden", "true");
-audioEl.style.cssText = "position:fixed;left:-10px;bottom:-10px;width:1px;height:1px;opacity:.02;z-index:-1";
-if (document.body) document.body.appendChild(audioEl);
+/* 隐藏兜底播放器：页面上没有可见音频控件时使用 */
+function makeHiddenAudio() {
+  const el = document.createElement("audio");
+  el.id = "narAudio";
+  el.preload = "auto";
+  el.setAttribute("playsinline", "");
+  el.setAttribute("webkit-playsinline", "");
+  el.setAttribute("x5-playsinline", "");
+  el.setAttribute("x5-video-player-type", "h5-page");
+  el.setAttribute("aria-hidden", "true");
+  el.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;z-index:-1";
+  if (document.body) document.body.appendChild(el);
+  return el;
+}
+
+function hookAudio(el) {
+  if (!el || el.__hooked) return el;
+  el.__hooked = true;
+  el.addEventListener("ended", nextSeg);
+  el.addEventListener("playing", clearWatchdog);
+  el.addEventListener("play", () => { clearWatchdog(); syncFromSrc(el); });
+  el.addEventListener("pause", () => {
+    if (!state.player.playing) return;
+    if (el.ended) return;
+    // 用户自己按了原生播放器的暂停
+    state.player.playing = false;
+    paintPlayer(); syncSegHighlight();
+  });
+  el.addEventListener("error", () => {
+    const seg = currentSeg();
+    if (seg) audioFail(seg); else { state.player.playing = false; paintPlayer(); }
+  });
+  return el;
+}
+
+/* 用户直接按原生播放器的 ▶ 时，让自定义播放条跟着同步 */
+function syncFromSrc(el) {
+  const m = (el.currentSrc || el.src || "").match(/assets\/audio\/([a-z]+)-(\d)\.mp3/);
+  let siteId = m ? m[1] : (el.dataset.site || null);
+  let idx = m ? Number(m[2]) - 1 : (el.dataset.idx ? Number(el.dataset.idx) : 0);
+  if (!siteId || !siteById(siteId)) return;
+  state.player.siteId = siteId;
+  state.player.idx = idx;
+  state.player.playing = !el.paused;
+  paintPlayer();
+  syncSegHighlight();
+}
+
+/* 每次重新渲染后重新绑定音频元素（点位页里有可见的原生播放器，微信里点它必定出声） */
+function bindAudio() {
+  const visible = document.getElementById("segAudio");
+  const alt = document.getElementById("segAudioAlt");
+  if (visible) {
+    audioEl = hookAudio(visible);
+    const sid = audioEl.dataset.site || state.player.siteId;
+    if (sid && !audioEl.getAttribute("src")) {
+      audioEl.src = segSrc(sid, 0);
+      audioEl.dataset.idx = "0";
+    }
+  } else if (!audioEl || !audioEl.isConnected) {
+    audioEl = hookAudio(makeHiddenAudio());
+  }
+  if (audioEl && audioSrc && audioEl.getAttribute("src") !== audioSrc) {
+    audioEl.src = audioSrc;
+  }
+  /* 备用播放器：与隐藏播放器同源，用户可直接点它 */
+  if (alt && audioEl) {
+    const want = audioEl.getAttribute("src") || segSrc(alt.dataset.site || state.player.siteId || "baota", 0);
+    if (want && alt.getAttribute("src") !== want) alt.src = want;
+    if (!alt.dataset.hooked) {
+      alt.dataset.hooked = "1";
+      alt.addEventListener("play", () => { try { if (audioEl && audioEl !== alt) audioEl.pause(); } catch (e) {} });
+    }
+  }
+  paintAudioCard();
+}
+
+/* 点位页自绘播放器：大圆形 ▶ + 进度条 */
+function paintAudioCard() {
+  const btn = document.getElementById("acBtn");
+  if (!btn) return;
+  const site = siteById(state.player.siteId);
+  const onThis = site && btn.dataset.site === state.player.siteId;
+  const playing = state.player.playing && onThis;
+  btn.innerHTML = playing ? ICON.pause : ICON.play;
+  const nameEl = document.getElementById("acName");
+  const fill = document.getElementById("acFill");
+  if (nameEl) {
+    if (onThis && site) {
+      const seg = site.segs[state.player.idx] || {};
+      nameEl.textContent = "第 " + (state.player.idx + 1) + " 段 · " + (seg.t || "").replace(/^[一二三四五六]、/, "");
+    } else {
+      nameEl.textContent = "第 1 段 · " + (((siteById(btn.dataset.site) || {}).segs || [{}])[0].t || "").replace(/^[一二三四五六]、/, "");
+    }
+  }
+  if (fill) {
+    let pct = 0;
+    if (audioEl && onThis && audioEl.duration) pct = Math.min(100, audioEl.currentTime / audioEl.duration * 100);
+    fill.style.width = pct.toFixed(1) + "%";
+  }
+}
+
+function startAudioTicker() {
+  if (audioTicker) return;
+  audioTicker = setInterval(() => { if (state.player.playing) paintAudioCard(); }, 350);
+}
 
 function segSrc(siteId, idx) { return "assets/audio/" + siteId + "-" + (idx + 1) + ".mp3"; }
 
@@ -683,7 +801,7 @@ function removeNativePlayer() {
 
 function stopSpeak() {
   clearWatchdog();
-  try { audioEl.pause(); } catch (e) {}
+  if (audioEl) { try { audioEl.pause(); } catch (e) {} }
   if (hasTTS) { try { window.speechSynthesis.cancel(); } catch (e) {} }
   state.player.playing = false;
   utter = null;
@@ -710,15 +828,21 @@ function currentSeg() {
 function playSeg() {
   const seg = currentSeg();
   if (!seg) { state.player.playing = false; paintPlayer(); return; }
+  bindAudio();
   syncSegHighlight();
   if (useNative) { showNativePlayer(seg); return; }
+  if (!audioEl) { useNative = true; showNativePlayer(seg); return; }
 
   const src = segSrc(state.player.siteId, state.player.idx);
   if (audioSrc !== src) {
     audioSrc = src;
     audioEl.src = src;
+    audioEl.dataset.site = state.player.siteId;
+    audioEl.dataset.idx = String(state.player.idx);
     try { audioEl.load(); } catch (e) {}
   }
+  const altEl = document.getElementById("segAudioAlt");
+  if (altEl && altEl.getAttribute("src") !== src) altEl.src = src;
   clearWatchdog();
   playWatchdog = setTimeout(() => {
     if (!state.player.playing) return;
@@ -814,13 +938,6 @@ function nextSeg() {
     removeNativePlayer();
   }
 }
-
-audioEl.addEventListener("ended", nextSeg);
-audioEl.addEventListener("playing", clearWatchdog);
-audioEl.addEventListener("error", () => {
-  const seg = currentSeg();
-  if (seg) audioFail(seg); else { state.player.playing = false; paintPlayer(); }
-});
 
 function togglePlay(siteId, idx) {
   if (state.player.siteId === siteId && state.player.idx === idx && state.player.playing) {
@@ -1148,6 +1265,24 @@ function viewSite(id) {
 
     <div class="section">
       <div class="section-hd"><h3>讲解文字稿</h3><span style="font-size:11px;color:var(--ink-3)">${s.segs.length} 段</span></div>
+      <div class="audio-card">
+        <div class="ac-hd">语音讲解 · ${s.name}</div>
+        <div class="ac-row">
+          <button class="ac-btn" id="acBtn" data-site="${id}" aria-label="播放讲解">${ICON.play}</button>
+          <div class="ac-meta">
+            <div class="ac-name" id="acName">第 1 段 · ${(s.segs[0] || {}).t || ""}</div>
+            <div class="ac-bar" id="acBar"><i id="acFill"></i></div>
+          </div>
+        </div>
+        <div class="ac-tip">点左边圆形按钮即可收听，听完整段会自动接下一段。</div>
+        <audio id="segAudio" data-site="${id}" preload="metadata" playsinline webkit-playsinline x5-playsinline
+          style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></audio>
+        <details class="ac-alt">
+          <summary>没声音？展开备用播放器</summary>
+          <audio id="segAudioAlt" data-site="${id}" controls controlslist="nodownload" preload="metadata"
+            playsinline webkit-playsinline x5-playsinline></audio>
+        </details>
+      </div>
       ${segs}
     </div>
 
@@ -1283,6 +1418,7 @@ function render() {
   view.innerHTML = html;
   view.scrollTop = 0;
   renderTabbar(tab);
+  bindAudio();
   paintPlayer();
   syncSegHighlight();
 }
@@ -1387,6 +1523,20 @@ document.addEventListener("click", e => {
 
 /* 播放条按钮 */
 document.getElementById("view").addEventListener("click", e => {
+  const ab = e.target.closest("#acBtn");
+  if (ab) {
+    const sid = ab.dataset.site;
+    if (state.player.siteId === sid && state.player.playing) { stopSpeak(); paintPlayer(); paintAudioCard(); syncSegHighlight(); }
+    else playFrom(sid, state.player.siteId === sid ? state.player.idx : 0);
+    return;
+  }
+  const bar = e.target.closest("#acBar");
+  if (bar && audioEl && audioEl.duration) {
+    const r = bar.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    try { audioEl.currentTime = ratio * audioEl.duration; paintAudioCard(); } catch (err) {}
+    return;
+  }
   const b = e.target.closest(".player .pbtn");
   if (b) {
     if (state.player.playing) { stopSpeak(); paintPlayer(); syncSegHighlight(); }
@@ -1397,9 +1547,32 @@ document.getElementById("view").addEventListener("click", e => {
 window.addEventListener("hashchange", render);
 window.addEventListener("beforeunload", stopSpeak);
 
+/* 在 App 内置浏览器里打开时的提示（微信/学习通等常禁用网页音频） */
+(function inAppTip() {
+  const ua = navigator.userAgent || "";
+  let host = "";
+  if (/MicroMessenger/i.test(ua)) host = "微信";
+  else if (/QQ\//i.test(ua)) host = "QQ";
+  else if (/chaoxing|studyx|superstar/i.test(ua)) host = "学习通";
+  else if (/aweme|Douyin/i.test(ua)) host = "抖音";
+  else if (/AlipayClient/i.test(ua)) host = "支付宝";
+  else if (/Weibo/i.test(ua)) host = "微博";
+  if (!host) return;
+  const bar = document.createElement("div");
+  bar.id = "inappTip";
+  bar.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:95;background:#a6301f;color:#fff;" +
+    "font:12.5px/1.55 -apple-system,'Microsoft YaHei',sans-serif;padding:9px 38px 9px 12px;box-shadow:0 2px 10px rgba(0,0,0,.18)";
+  bar.innerHTML = '<span>当前在「' + host + '」内置浏览器里打开，可能播不出讲解声音。想听讲解请点右上角「···」→ 选择「在浏览器打开」。</span>' +
+    '<button id="inappTipClose" style="position:absolute;right:6px;top:6px;width:26px;height:26px;border:0;border-radius:50%;' +
+    'background:rgba(255,255,255,.18);color:#fff;font-size:15px;line-height:1;cursor:pointer">×</button>';
+  document.body.appendChild(bar);
+  document.getElementById("inappTipClose").addEventListener("click", () => bar.parentNode && bar.parentNode.removeChild(bar));
+})();
+
 /* 首次进入 */
 if (!location.hash) location.hash = "#/home";
 render();
+startAudioTicker();
 </script>
 </body>
 </html>
