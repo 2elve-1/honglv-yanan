@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>陕西红旅导游 · 延安革命圣地公益智慧导览</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
 <style>
 /* ============ 基础与主题 ============ */
@@ -646,13 +647,21 @@ const ICON = {
 };
 
 /* =========================================================
-   语音讲解（浏览器语音合成，原型演示用）
+   语音讲解
+   优先播放预生成的 mp3（各机型、各浏览器、微信内都能播）；
+   音频取不到时自动退回浏览器语音合成
    ========================================================= */
 const hasTTS = "speechSynthesis" in window;
 let utter = null;
+const audioEl = (typeof Audio === "function") ? new Audio() : null;
+let audioSrc = null;
+if (audioEl) { audioEl.preload = "auto"; audioEl.setAttribute("playsinline", ""); }
+
+function segSrc(siteId, idx) { return "assets/audio/" + siteId + "-" + (idx + 1) + ".mp3"; }
 
 function stopSpeak() {
-  if (hasTTS) window.speechSynthesis.cancel();
+  if (audioEl) { try { audioEl.pause(); } catch (e) {} }
+  if (hasTTS) { try { window.speechSynthesis.cancel(); } catch (e) {} }
   state.player.playing = false;
   utter = null;
 }
@@ -660,42 +669,81 @@ function stopSpeak() {
 function playFrom(siteId, idx) {
   const site = siteById(siteId);
   if (!site) return;
-  if (!hasTTS) { toast("当前浏览器不支持语音合成，可看文字讲解"); return; }
   stopSpeak();
   state.player.siteId = siteId;
   state.player.idx = idx;
   state.player.playing = true;
-  speakCurrent();
+  playSeg();
   paintPlayer();
 }
 
-function speakCurrent() {
+function currentSeg() {
+  const site = siteById(state.player.siteId);
+  if (!site) return null;
+  return site.segs[state.player.idx] || null;
+}
+
+function playSeg() {
+  const seg = currentSeg();
+  if (!seg) { state.player.playing = false; paintPlayer(); return; }
+  syncSegHighlight();
+  if (audioEl) {
+    const src = segSrc(state.player.siteId, state.player.idx);
+    if (audioSrc !== src) { audioSrc = src; audioEl.src = src; }
+    const p = audioEl.play();
+    if (p && p.catch) p.catch(() => speakSeg(seg));
+    return;
+  }
+  speakSeg(seg);
+}
+
+function speakSeg(seg) {
+  if (!hasTTS) {
+    state.player.playing = false; paintPlayer(); syncSegHighlight();
+    toast("这台设备不支持语音播放，可看下方文字讲解");
+    return;
+  }
+  try {
+    utter = new SpeechSynthesisUtterance(seg.t.replace(/^[一二三四五六]、/, "") + "。" + seg.x);
+    utter.lang = "zh-CN";
+    utter.rate = 0.95;
+    utter.pitch = 1;
+    const voices = (window.speechSynthesis.getVoices() || []).filter(v => /zh|Chinese/i.test(v.lang));
+    if (voices.length) utter.voice = voices[0];
+    utter.onend = nextSeg;
+    utter.onerror = () => {
+      state.player.playing = false; paintPlayer(); syncSegHighlight();
+      toast("语音播放失败，可看下方文字讲解");
+    };
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utter);
+  } catch (e) {
+    state.player.playing = false; paintPlayer();
+    toast("语音播放失败，可看下方文字讲解");
+  }
+}
+
+function nextSeg() {
+  if (!state.player.playing) return;
   const site = siteById(state.player.siteId);
   if (!site) return;
-  const seg = site.segs[state.player.idx];
-  if (!seg) { state.player.playing = false; paintPlayer(); return; }
-  utter = new SpeechSynthesisUtterance(seg.t.replace(/^[一二三四五六]、/, "") + "。" + seg.x);
-  utter.lang = "zh-CN";
-  utter.rate = 0.95;
-  utter.pitch = 1;
-  const voices = window.speechSynthesis.getVoices().filter(v => /zh|Chinese/i.test(v.lang));
-  if (voices.length) utter.voice = voices[0];
-  utter.onend = () => {
-    if (!state.player.playing) return;
-    if (state.player.idx < site.segs.length - 1) {
-      state.player.idx++;
-      speakCurrent();
-      paintPlayer();
-      syncSegHighlight();
-    } else {
-      state.player.playing = false;
-      paintPlayer();
-      syncSegHighlight();
-    }
-  };
-  utter.onerror = () => { state.player.playing = false; paintPlayer(); };
-  window.speechSynthesis.speak(utter);
-  syncSegHighlight();
+  if (state.player.idx < site.segs.length - 1) {
+    state.player.idx++;
+    playSeg();
+    paintPlayer();
+  } else {
+    state.player.playing = false;
+    paintPlayer();
+    syncSegHighlight();
+  }
+}
+
+if (audioEl) {
+  audioEl.addEventListener("ended", nextSeg);
+  audioEl.addEventListener("error", () => {
+    const seg = currentSeg();
+    if (seg) speakSeg(seg); else { state.player.playing = false; paintPlayer(); }
+  });
 }
 
 function togglePlay(siteId, idx) {
