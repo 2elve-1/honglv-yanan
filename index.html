@@ -647,23 +647,47 @@ const ICON = {
 };
 
 /* =========================================================
-   语音讲解
-   优先播放预生成的 mp3（各机型、各浏览器、微信内都能播）；
-   音频取不到时自动退回浏览器语音合成
+   语音讲解（兼容优先）
+   1 预生成的 mp3：绝大多数手机、微信、QQ、Safari、安卓浏览器都能直接放
+   2 mp3 放不出来 → 退回系统语音合成（桌面浏览器基本都行）
+   3 两者都不行 → 在页面底部给一个原生播放器，用户手动点就能听
    ========================================================= */
 const hasTTS = "speechSynthesis" in window;
 let utter = null;
-const audioEl = (typeof Audio === "function") ? new Audio() : null;
 let audioSrc = null;
-if (audioEl) { audioEl.preload = "auto"; audioEl.setAttribute("playsinline", ""); }
+let playWatchdog = null;
+let useNative = false;
+
+const audioEl = document.createElement("audio");
+audioEl.id = "narAudio";
+audioEl.preload = "auto";
+audioEl.setAttribute("playsinline", "");
+audioEl.setAttribute("webkit-playsinline", "");
+audioEl.setAttribute("x5-playsinline", "");
+audioEl.setAttribute("x5-video-player-type", "h5-page");
+audioEl.setAttribute("aria-hidden", "true");
+audioEl.style.cssText = "position:fixed;left:-10px;bottom:-10px;width:1px;height:1px;opacity:.02;z-index:-1";
+if (document.body) document.body.appendChild(audioEl);
 
 function segSrc(siteId, idx) { return "assets/audio/" + siteId + "-" + (idx + 1) + ".mp3"; }
 
+function clearWatchdog() {
+  if (playWatchdog) { clearTimeout(playWatchdog); playWatchdog = null; }
+}
+
+function removeNativePlayer() {
+  const box = document.getElementById("nativeAudio");
+  if (box && box.parentNode) box.parentNode.removeChild(box);
+  useNative = false;
+}
+
 function stopSpeak() {
-  if (audioEl) { try { audioEl.pause(); } catch (e) {} }
+  clearWatchdog();
+  try { audioEl.pause(); } catch (e) {}
   if (hasTTS) { try { window.speechSynthesis.cancel(); } catch (e) {} }
   state.player.playing = false;
   utter = null;
+  removeNativePlayer();
 }
 
 function playFrom(siteId, idx) {
@@ -687,22 +711,48 @@ function playSeg() {
   const seg = currentSeg();
   if (!seg) { state.player.playing = false; paintPlayer(); return; }
   syncSegHighlight();
-  if (audioEl) {
-    const src = segSrc(state.player.siteId, state.player.idx);
-    if (audioSrc !== src) { audioSrc = src; audioEl.src = src; }
-    const p = audioEl.play();
-    if (p && p.catch) p.catch(() => speakSeg(seg));
-    return;
+  if (useNative) { showNativePlayer(seg); return; }
+
+  const src = segSrc(state.player.siteId, state.player.idx);
+  if (audioSrc !== src) {
+    audioSrc = src;
+    audioEl.src = src;
+    try { audioEl.load(); } catch (e) {}
   }
-  speakSeg(seg);
+  clearWatchdog();
+  playWatchdog = setTimeout(() => {
+    if (!state.player.playing) return;
+    if (audioEl.currentTime > 0.05) return;
+    audioFail(seg);
+  }, 4500);
+
+  let p = null;
+  try { p = audioEl.play(); } catch (e) { audioFail(seg); return; }
+  if (p && p.catch) {
+    p.catch(err => {
+      const name = (err && err.name) || "";
+      if (name === "NotAllowedError" || name === "AbortError") {
+        clearWatchdog();
+        state.player.playing = false;
+        paintPlayer(); syncSegHighlight();
+        toast("手机需要手动触发：再点一下播放键即可开始");
+      } else {
+        audioFail(seg);
+      }
+    });
+  }
+}
+
+/* mp3 播不了：先试系统朗读，再不行给原生播放器 */
+function audioFail(seg) {
+  clearWatchdog();
+  if (hasTTS) { speakSeg(seg); return; }
+  useNative = true;
+  showNativePlayer(seg);
 }
 
 function speakSeg(seg) {
-  if (!hasTTS) {
-    state.player.playing = false; paintPlayer(); syncSegHighlight();
-    toast("这台设备不支持语音播放，可看下方文字讲解");
-    return;
-  }
+  if (!hasTTS) { useNative = true; showNativePlayer(seg); return; }
   try {
     utter = new SpeechSynthesisUtterance(seg.t.replace(/^[一二三四五六]、/, "") + "。" + seg.x);
     utter.lang = "zh-CN";
@@ -710,17 +760,43 @@ function speakSeg(seg) {
     utter.pitch = 1;
     const voices = (window.speechSynthesis.getVoices() || []).filter(v => /zh|Chinese/i.test(v.lang));
     if (voices.length) utter.voice = voices[0];
+    utter.onstart = () => { clearWatchdog(); };
     utter.onend = nextSeg;
     utter.onerror = () => {
       state.player.playing = false; paintPlayer(); syncSegHighlight();
-      toast("语音播放失败，可看下方文字讲解");
+      useNative = true;
+      showNativePlayer(seg);
     };
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utter);
   } catch (e) {
-    state.player.playing = false; paintPlayer();
-    toast("语音播放失败，可看下方文字讲解");
+    useNative = true;
+    showNativePlayer(seg);
   }
+}
+
+/* 兜底：页面底部挂一个原生播放器，任何设备手动点都能听 */
+function showNativePlayer(seg) {
+  const site = siteById(state.player.siteId);
+  if (!site) return;
+  let box = document.getElementById("nativeAudio");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "nativeAudio";
+    box.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:80;padding:8px 12px calc(8px + env(safe-area-inset-bottom));" +
+      "background:#fffdf7;border-top:1px solid #e7ddca;box-shadow:0 -6px 16px rgba(0,0,0,.08);font:12px/1.5 -apple-system,'Microsoft YaHei',sans-serif;color:#7a6a58";
+    document.body.appendChild(box);
+  }
+  const src = segSrc(state.player.siteId, state.player.idx);
+  box.innerHTML = '<div style="margin-bottom:6px">本机限制了自动播放，点下面播放器即可收听（也可直接看文字讲解）</div>' +
+    '<audio controls preload="auto" playsinline webkit-playsinline style="width:100%;height:36px" src="' + src + '"></audio>';
+  const a = box.querySelector("audio");
+  if (a) {
+    a.addEventListener("ended", nextSeg);
+    const r = a.play();
+    if (r && r.catch) r.catch(() => {});
+  }
+  paintPlayer();
 }
 
 function nextSeg() {
@@ -735,16 +811,16 @@ function nextSeg() {
     state.player.playing = false;
     paintPlayer();
     syncSegHighlight();
+    removeNativePlayer();
   }
 }
 
-if (audioEl) {
-  audioEl.addEventListener("ended", nextSeg);
-  audioEl.addEventListener("error", () => {
-    const seg = currentSeg();
-    if (seg) speakSeg(seg); else { state.player.playing = false; paintPlayer(); }
-  });
-}
+audioEl.addEventListener("ended", nextSeg);
+audioEl.addEventListener("playing", clearWatchdog);
+audioEl.addEventListener("error", () => {
+  const seg = currentSeg();
+  if (seg) audioFail(seg); else { state.player.playing = false; paintPlayer(); }
+});
 
 function togglePlay(siteId, idx) {
   if (state.player.siteId === siteId && state.player.idx === idx && state.player.playing) {
